@@ -32,7 +32,7 @@ let selected=null,currentRegion='all',searchTerm='',modelReady=false;
 let modelBounds=new THREE.Box3();
 
 const translations=[
-  [/^Left /i,'Gauche '],[/^Right /i,'Droite '],
+  [/\bLeft\b/gi,'gauche'],[/\bRight\b/gi,'droite'],
   [/\bDistal\b/gi,'distale'],[/\bProximal\b/gi,'proximale'],
   [/\bphalanx\b/gi,'phalange'],[/\bphalanges\b/gi,'phalanges'],
   [/\bbig toe\b/gi,'gros orteil'],[/\blittle toe\b/gi,'petit orteil'],
@@ -47,7 +47,7 @@ const translations=[
   [/\bmetacarpal\b/gi,'métacarpien'],[/\bmetatarsal\b/gi,'métatarsien'],
   [/\bcarpal\b/gi,'carpien'],[/\btarsal\b/gi,'tarsien'],
   [/\bcalcaneus\b/gi,'calcanéum'],[/\btalus\b/gi,'talus'],
-  [/\bnavicular\b/gi,'naviculaire'],[/\bcuboid\b/gi,'cub oïde'],
+  [/\bnavicular\b/gi,'naviculaire'],[/\bcuboid\b/gi,'cuboïde'],
   [/\bilium\b/gi,'ilium'],[/\bischium\b/gi,'ischion'],[/\bpubis\b/gi,'pubis'],
   [/\bmandible\b/gi,'mandibule'],[/\bmaxilla\b/gi,'maxillaire'],
   [/\bfrontal bone\b/gi,'os frontal'],[/\bparietal\b/gi,'pariétal'],
