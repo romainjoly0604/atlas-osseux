@@ -56,7 +56,7 @@ function makeRecord(name,region,descOverride){const d=boneData[name]||[name,'Squ
 function addMesh(name,region,geometry,position,rotation){const m=new THREE.Mesh(geometry,ivory);m.position.set(...position);if(rotation)m.rotation.set(...rotation);m.userData.record=makeRecord(name,region);m.userData.baseMaterial=ivory;m.castShadow=true;m.receiveShadow=true;skeleton.add(m);pickables.push(m);records.push(m);return m;}
 function sphere(name,region,pos,scale){const g=new THREE.SphereGeometry(1,20,16);const m=addMesh(name,region,g,pos);m.scale.set(...scale);return m;}
 function bone(name,region,a,b,r=.075){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),dir=new THREE.Vector3().subVectors(B,A);const len=dir.length();const g=new THREE.CylinderGeometry(r*.78,r,len,12,1);const m=new THREE.Mesh(g,ivory);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());m.userData.record=makeRecord(name,region);m.userData.baseMaterial=ivory;skeleton.add(m);pickables.push(m);records.push(m);
- const cap1=new THREE.Mesh(new THREE.SphereGeometry(r*1.12,12,10),ivory),cap2=cap1.clone();cap1.position.copy(A);cap2.position.copy(B);cap1.userData.record=m.userData.record;cap2.userData.record=m.userData.record;cap1.userData.baseMaterial=ivory;cap2.userData.baseMaterial=ivory;skeleton.add(cap1,cap2);pickables.push(cap1,cap2);return m;}
+ const cap1=new THREE.Mesh(new THREE.SphereGeometry(r*1.12,12,10),ivory),cap2=cap1.clone();cap1.position.copy(A);cap2.position.copy(B);cap1.userData.record=m.userData.record;cap2.userData.record=m.userData.record;cap1.userData.baseMaterial=ivory;cap2.userData.baseMaterial=ivory;skeleton.add(cap1,cap2);pickables.push(cap1,cap2);records.push(cap1,cap2);return m;}
 function tube(name,region,pts,r=.045){const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));const mesh=addMesh(name,region,new THREE.TubeGeometry(curve,24,r,8,false),[0,0,0]);return mesh;}
 // Skull and jaw
 sphere('Crâne','head',[0,3.75,0],[.68,.82,.59]);
@@ -77,14 +77,14 @@ for(let i=0;i<12;i++){const y=1.55-i*.125;const width=.72+Math.sin((i+1)/13*Math
 for(const s of [-1,1]){bone('Clavicule','arm',[s*.08,2.45,.02],[s*.88,2.38,.05],.09);bone('Scapula','arm',[s*.78,2.35,-.18],[s*1.02,1.82,-.18],.12);}
 // Arms
 for(const s of [-1,1]){bone('Humérus','arm',[s*.95,2.28,0],[s*1.08,.95,0],.115);bone('Radius','arm',[s*1.08,.92,.07],[s*1.2,-.25,.1],.065);bone('Ulna','arm',[s*1.1,.92,-.08],[s*1.34,-.25,-.05],.07);
- sphere('Carpe','arm',[s*1.27,-.38,.08],[.17,.15,.13]);
- for(let j=0;j<5;j++){const x=s*(1.12+j*.075);bone('Métacarpe','arm',[x,-.48,.08],[x+s*.035,-.85,.1],.035);for(let k=0;k<3;k++)bone('Phalange','arm',[x+s*.035,-.85-k*.12,.1],[x+s*.035,-.95-k*.12,.1],.025);}
+ for(let c=0;c<8;c++){const cx=s*(1.12+(c%4)*.085),cy=-.34-Math.floor(c/4)*.1;sphere('Carpe','arm',[cx,cy,.08],[.065,.07,.07]);}
+ for(let j=0;j<5;j++){const x=s*(1.08+j*.095);bone('Métacarpe','arm',[x,-.48,.08],[x+s*.035,-.85,.1],.035);const count=j===0?2:3;for(let k=0;k<count;k++)bone('Phalange','arm',[x+s*.035,-.85-k*.12,.1],[x+s*.035,-.95-k*.12,.1],.025);}
 }
 // Pelvis simplified as two iliac arcs and pubic bridge
 for(const s of [-1,1]){tube('Os coxal','pelvis',[[s*.12,-1.15,.02],[s*.48,-1.12,.12],[s*.78,-1.42,.1],[s*.72,-1.83,.16],[s*.35,-1.95,.18]],.105);}
 bone('Os coxal','pelvis',[-.38,-1.92,.18],[.38,-1.92,.18],.09);
 // Legs
-for(const s of [-1,1]){bone('Fémur','leg',[s*.42,-1.65,0],[s*.53,-3.02,0],.16);sphere('Patella','leg',[s*.53,-3.08,.19],[.16,.19,.09]);bone('Tibia','leg',[s*.54,-3.15,.02],[s*.56,-4.45,.04],.105);bone('Fibula','leg',[s*.7,-3.16,-.04],[s*.68,-4.4,-.02],.055);sphere('Tarse','leg',[s*.56,-4.55,.12],[.2,.15,.24]);bone('Métatarse','leg',[s*.56,-4.58,.12],[s*.56,-4.65,.62],.055);for(let j=0;j<5;j++){const x=s*(.38+j*.09);bone('Phalange','leg',[x,-4.63,.58],[x,-4.65,.85],.027);}}
+for(const s of [-1,1]){bone('Fémur','leg',[s*.42,-1.65,0],[s*.53,-3.02,0],.16);sphere('Patella','leg',[s*.53,-3.08,.19],[.16,.19,.09]);bone('Tibia','leg',[s*.54,-3.15,.02],[s*.56,-4.45,.04],.105);bone('Fibula','leg',[s*.7,-3.16,-.04],[s*.68,-4.4,-.02],.055);for(let t=0;t<7;t++)sphere('Tarse','leg',[s*(.42+(t%3)*.1),-4.52-Math.floor(t/3)*.08,.12+(t%2)*.08],[.075,.09,.09]);for(let j=0;j<5;j++){const x=s*(.38+j*.09);bone('Métatarse','leg',[x,-4.58,.12],[x,-4.62,.58],.045);const count=j===0?2:3;for(let k=0;k<count;k++)bone('Phalange','leg',[x,-4.63,.58+k*.08],[x,-4.65,.68+k*.08],.023);}}
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}window.addEventListener('resize',resize);resize();
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 function showRecord(r){document.getElementById('empty').hidden=true;document.getElementById('detail').hidden=false;document.getElementById('boneName').textContent=r.name;document.getElementById('boneLatin').textContent=r.latin;document.getElementById('boneDesc').textContent=r.role;document.getElementById('bonePlace').textContent=r.place;document.getElementById('boneRole').textContent=r.role;document.getElementById('boneFact').textContent=r.fact;document.getElementById('kind').textContent='OS SÉLECTIONNÉ';}
