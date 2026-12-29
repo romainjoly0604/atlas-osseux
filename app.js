@@ -22,7 +22,7 @@ const ivoryDark=new THREE.MeshStandardMaterial({color:0xbcae91,roughness:.8});
 const selectedMat=new THREE.MeshStandardMaterial({color:0x79c6d2,emissive:0x17434b,roughness:.45});
 const skeleton=new THREE.Group();scene.add(skeleton);
 const pickables=[],records=[];
-let selected=null,labelsOn=false,currentRegion='all',searchTerm='';
+let selected=null,currentRegion='all',searchTerm='';
 const boneData={
 'Crâne': ['Cranium','Tête','Protège le cerveau et soutient les structures de la face.','Il est formé de plusieurs os soudés ou articulés.'],
 'Mandibule': ['Mandibula','Mâchoire inférieure','Permet la mastication et participe à la parole.','C’est le seul os mobile du crâne.'],
@@ -97,6 +97,6 @@ document.getElementById('reset').onclick=()=>{controls.reset();camera.position.s
 document.getElementById('front').onclick=()=>{camera.position.set(0,1.1,13.8);controls.target.set(0,.1,0);controls.update();};
 document.getElementById('rotateLeft').onclick=()=>{skeleton.rotation.y-=Math.PI/8;};document.getElementById('rotateRight').onclick=()=>{skeleton.rotation.y+=Math.PI/8;};
 document.getElementById('zoomIn').onclick=()=>{camera.position.multiplyScalar(.88);};document.getElementById('zoomOut').onclick=()=>{camera.position.multiplyScalar(1.12);};
-document.getElementById('toggleLabels').onclick=e=>{labelsOn=!labelsOn;e.target.textContent='Noms des os : '+(labelsOn?'oui':'non');};
+
 const floor=new THREE.GridHelper(12,24,0x39434b,0x29323a);floor.position.y=-4.95;floor.material.transparent=true;floor.material.opacity=.25;scene.add(floor);
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}animate();
