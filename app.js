@@ -131,42 +131,48 @@ function fitModel(){
  controls.maxDistance=maxDim*5;
  controls.update();
 }
-function loadModel(){
+async function loadModel(){
  setStatus('Chargement du squelette anatomique…');
  const loader=new GLTFLoader();
- loader.load(
-  'https://cdn.jsdelivr.net/gh/Charleeh/ecorche@main/model/ecorche.glb',
-  gltf=>{
-   modelWrapper.add(gltf.scene);
-   const skeletonRoot=gltf.scene.getObjectByName('Skeleton')||gltf.scene;
-   let boneCount=0,cartilageCount=0,toothCount=0;
-   skeletonRoot.traverse(obj=>{
-    if(!obj.isMesh)return;
-    const meta=obj.userData||{};
-    if(meta.layer&&meta.layer!=='skeleton')return;
-    const tissue=meta.tissue||'bone';
-    if(!['bone','cartilage','tooth'].includes(tissue))return;
-    if(tissue==='bone')boneCount++;else if(tissue==='cartilage')cartilageCount++;else toothCount++;
-    obj.material=obj.geometry.attributes.color?vertexMaterial:boneMaterial;
-    obj.userData.baseMaterial=obj.material;
-    obj.userData.record=recordFor(obj);
-    obj.castShadow=true;obj.receiveShadow=true;
-    pickables.push(obj);
-   });
-   modelReady=true;
-   fitModel();
-   setStatus(boneCount+' os séparés · '+cartilageCount+' cartilages · '+toothCount+' dents');
-   applyFilters();
-   if(!boneCount)setStatus('Modèle chargé, mais aucune pièce osseuse reconnue.');
-  },
-  progress=>{
-   if(progress.total)setStatus('Chargement du modèle… '+Math.round(progress.loaded/progress.total*100)+' %');
-  },
-  error=>{
-   console.error(error);
-   setStatus('Impossible de charger le modèle 3D. Recharge la page.');
-  }
- );
+ try{
+  // Le fichier de structures fournit une liste blanche des éléments du squelette.
+  // Cela évite de confondre les maillages sans métadonnées (dont les muscles) avec des os.
+  const [gltf,structuresResponse]=await Promise.all([
+   loader.loadAsync('https://cdn.jsdelivr.net/gh/Charleeh/ecorche@main/model/ecorche.glb'),
+   fetch('https://cdn.jsdelivr.net/gh/Charleeh/ecorche@main/model/ecorche.structures.json')
+  ]);
+  if(!structuresResponse.ok)throw new Error('Impossible de charger la liste des structures anatomiques.');
+  const structures=await structuresResponse.json();
+  const structuresByName=new Map(structures.map(item=>[item.name,item]));
+  modelWrapper.add(gltf.scene);
+  const skeletonRoot=gltf.scene.getObjectByName('Skeleton')||gltf.scene;
+  let boneCount=0,cartilageCount=0,toothCount=0;
+  skeletonRoot.traverse(obj=>{
+   if(!obj.isMesh)return;
+   const meta=structuresByName.get(obj.name);
+   // N'afficher que les éléments explicitement répertoriés dans la couche squelette.
+   if(!meta||meta.layer!=='skeleton'||!['bone','cartilage','tooth'].includes(meta.tissue)){
+    obj.visible=false;
+    return;
+   }
+   obj.userData={...obj.userData,...meta};
+   const tissue=meta.tissue;
+   if(tissue==='bone')boneCount++;else if(tissue==='cartilage')cartilageCount++;else toothCount++;
+   obj.material=obj.geometry.attributes.color?vertexMaterial:boneMaterial;
+   obj.userData.baseMaterial=obj.material;
+   obj.userData.record=recordFor(obj);
+   obj.castShadow=true;obj.receiveShadow=true;
+   pickables.push(obj);
+  });
+  modelReady=true;
+  fitModel();
+  setStatus(boneCount+' os séparés · '+cartilageCount+' cartilages · '+toothCount+' dents · sans muscles');
+  applyFilters();
+  if(!boneCount)setStatus('Modèle chargé, mais aucune pièce osseuse reconnue.');
+ }catch(error){
+  console.error(error);
+  setStatus('Impossible de charger le modèle 3D. Recharge la page.');
+ }
 }
 function resize(){
  const w=stage.clientWidth,h=stage.clientHeight;
